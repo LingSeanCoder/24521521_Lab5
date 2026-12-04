@@ -1,0 +1,19 @@
+{
+  "name": "s3t-lab5-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Express 5 + Mongoose 8 + Pusher + Firebase Admin API for S3T Lab 5",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "express": "^5.0.0",
+    "mongoose": "^8.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "pusher": "^5.2.0",
+    "firebase-admin": "^12.6.0"
+  }
+}
