@@ -1,0 +1,165 @@
+/**
+ * Reels stylesheet — Exercise 1.1
+ *
+ * 60fps vertical scroll-snap layout, native CSS @keyframes marquee, and
+ * accessible overlay controls. Zero third-party UI dependencies
+ * (no react-ticker, no MUI v4).
+ */
+
+@import './tokens.css';
+
+/* --- Viewport snap container --- */
+.reels-feed {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+/* --- Reel card --- */
+.reel-card {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Reel video --- */
+.reel-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background-color: #000;
+}
+
+/* --- Native CSS marquee (replacing react-ticker) --- */
+.reel-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.reel-marquee-track {
+  display: inline-block;
+  animation: reel-marquee-scroll 12s linear infinite;
+}
+
+@keyframes reel-marquee-scroll {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-marquee-track {
+    animation: none;
+  }
+}
+
+/* --- Accessible action rail --- */
+.reel-actions {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.reel-actions > button {
+  pointer-events: auto;
+}
+
+.reel-action-btn {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0.5rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.reel-action-btn:hover {
+  background-color: color-mix(in srgb, var(--accent) 20%, var(--bg-surface));
+  transform: translateY(-2px);
+}
+
+.reel-action-btn:active {
+  transform: translateY(0);
+}
+
+.reel-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reel-action-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reel-action-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--text-primary);
+}
+
+.reel-action-btn[aria-pressed='true'] .endorse-fill {
+  fill: var(--accent);
+}
+
+/* --- Bottom metadata overlay --- */
+.reel-overlay-meta {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, #000 70%, transparent),
+    transparent
+  );
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.reel-overlay-meta .reel-author {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.reel-overlay-meta .reel-caption {
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.reel-overlay-meta .reel-marquee {
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--text-primary) 80%, transparent);
+}
