@@ -1,0 +1,21 @@
+/**
+ * main.jsx — Entry point
+ *
+ * Imports theme tokens, layout styles, and reels styles before mounting.
+ */
+
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import './styles/tokens.css';
+import './styles/layout.css';
+import './styles/reels.css';
+import './styles/chat.css';
+
+import { App } from './App';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
