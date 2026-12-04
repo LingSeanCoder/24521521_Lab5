@@ -1,12 +1,13 @@
 /**
- * App.jsx — Exercise 0.1, 0.2, 1.1, 1.2, 2.1 & 2.2 App Assembly
+ * App.jsx — Exercise 0.1, 0.2, 1.1, 1.2, 2.1, 2.2, 3.1 & 3.2 App Assembly
  *
  * Wraps LabWorkspace inside <AppProvider> (Split Context).
  * Derives filteredClips and totalPages purely during render — ZERO useEffect.
  * Resets page to 1 inside the tab-change event handler (no useEffect needed).
  *
  * Exercise 2.1: subscribes to Firebase v10+ auth state and renders the
- * realtime ChatRoom behind the AuthGate. Reels and Evidence tabs stay intact.
+ * realtime ChatRoom behind the AuthGate.
+ * Exercise 3.1/3.2: registers the WebMCP evidence and support tools.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -20,6 +21,9 @@ import { PaginationControls } from './components/PaginationControls';
 import { ReelsFeed } from './components/ReelsFeed';
 import { AuthGate } from './components/AuthGate';
 import { ChatRoom } from './components/ChatRoom';
+import { useEvidenceMcp } from './hooks/useEvidenceMcp';
+import { useSupportMcp } from './hooks/useSupportMcp';
+import { sendRoomMessage } from './services/messagesApi';
 import {
   signInWithGoogle,
   signOutUser,
@@ -42,6 +46,9 @@ function LabWorkspace() {
 
   const { activeTab } = useAppState();
 
+  // Exercise 3.1: register the read-only searchEvidenceClips tool.
+  useEvidenceMcp(clips);
+
   // Subscribe to Firebase auth state with proper unsubscribe cleanup.
   useEffect(() => {
     const unsubscribe = subscribeAuthState((nextUser) => {
@@ -51,6 +58,27 @@ function LabWorkspace() {
 
     return unsubscribe;
   }, []);
+
+  /**
+   * Exercise 3.2: token-authenticated mutation used by the HITL-protected
+   * sendSupportMessage tool. Throws clearly when the user is not signed in.
+   */
+  const postMessageToApi = useCallback(
+    async (roomId, message) => {
+      if (!user) {
+        throw new Error(
+          'Cannot send support message: no authenticated user is signed in.'
+        );
+      }
+
+      const idToken = await user.getIdToken();
+      return sendRoomMessage({ roomId, text: message }, idToken);
+    },
+    [user]
+  );
+
+  // Exercise 3.2: register the HITL-protected sendSupportMessage tool.
+  useSupportMcp(postMessageToApi);
 
   const handleSignIn = useCallback(async () => {
     setAuthError('');

@@ -1,5 +1,5 @@
 /**
- * HeaderBar — Exercise 0.1
+ * HeaderBar — Exercise 0.1 & 3.2
  *
  * Top navigation + theme switcher demonstrating Split Context consumption:
  *   - ThemeToggleButton (memoized) consumes ONLY useAppDispatch() → it does NOT
@@ -8,16 +8,33 @@
  *   - HeaderBar consumes useAppState() for theme/activeTab and useAppDispatch()
  *     to switch tabs.
  *
- * Legacy bug fixes applied:
- *   - className everywhere (zero class= typos).
- *   - TOGGLE_THEME is dispatched directly; no manual document.dataset mutation
- *     in click handlers (DOM sync lives solely in AppProvider's useEffect).
+ * Exercise 3.2: crisp lucide-react icons and the AgentStatusBadge pill.
  */
 
 import { memo, useCallback } from 'react';
+import {
+  Film,
+  LayoutGrid,
+  MessageSquare,
+  Moon,
+  Sun,
+} from 'lucide-react';
 
 import { APP_ACTIONS } from '../reducers/appReducer';
 import { useAppDispatch, useAppState } from '../context/useAppContext';
+import { AgentStatusBadge } from './AgentStatusBadge';
+
+const TAB_BUTTON_STYLE = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '0.4rem',
+};
+
+const HEADER_ACTIONS_STYLE = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '0.5rem',
+};
 
 /**
  * Memoized theme toggle. Dispatch-only consumer: reads nothing from
@@ -32,6 +49,7 @@ const ThemeToggleButton = memo(({ theme }) => {
   }, [dispatch]);
 
   const isLight = theme === 'light';
+  const Icon = isLight ? Sun : Moon;
 
   return (
     <button
@@ -41,7 +59,7 @@ const ThemeToggleButton = memo(({ theme }) => {
       aria-pressed={isLight}
       onClick={handleToggle}
     >
-      {isLight ? '☀️' : '🌙'}
+      <Icon size={18} aria-hidden="true" />
     </button>
   );
 });
@@ -83,33 +101,42 @@ export function HeaderBar({ onTabChange }) {
         <button
           type="button"
           className={`tab-btn ${isReels ? 'active' : ''}`}
+          style={TAB_BUTTON_STYLE}
           aria-pressed={isReels}
           aria-label="Reels tab"
           onClick={() => handleTabChange('reels')}
         >
-          Reels
+          <Film size={18} aria-hidden="true" />
+          <span>Reels</span>
         </button>
         <button
           type="button"
           className={`tab-btn ${isEvidence ? 'active' : ''}`}
+          style={TAB_BUTTON_STYLE}
           aria-pressed={isEvidence}
           aria-label="Evidence tab"
           onClick={() => handleTabChange('evidence')}
         >
-          Evidence
+          <LayoutGrid size={18} aria-hidden="true" />
+          <span>Evidence</span>
         </button>
         <button
           type="button"
           className={`tab-btn ${isChat ? 'active' : ''}`}
+          style={TAB_BUTTON_STYLE}
           aria-pressed={isChat}
           aria-label="Chat tab"
           onClick={() => handleTabChange('chat')}
         >
-          Chat
+          <MessageSquare size={18} aria-hidden="true" />
+          <span>Chat</span>
         </button>
       </nav>
 
-      <ThemeToggleButton theme={theme} />
+      <div className="header-actions" style={HEADER_ACTIONS_STYLE}>
+        <AgentStatusBadge />
+        <ThemeToggleButton theme={theme} />
+      </div>
     </header>
   );
 }
