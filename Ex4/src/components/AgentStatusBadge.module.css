@@ -1,0 +1,48 @@
+/**
+ * AgentStatusBadge styles — Exercise 3.2
+ *
+ * Scoped CSS Module using the global design tokens from tokens.css, so the
+ * dark/light theme toggle keeps working. Clean, minimalist status pill.
+ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.badge:hover {
+  border-color: var(--accent);
+}
+
+.badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.badgeActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 12%, var(--bg-surface));
+}
+
+.badgeFallback {
+  color: var(--text-muted);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
