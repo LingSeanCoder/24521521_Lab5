@@ -1,0 +1,23 @@
+{
+  "name": "s3t-lab5-ex4",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "UIT S3T Lab 5 Ex4 — React 19 + Vite frontend with W3C WebMCP agent tools",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "^10.14.0",
+    "lucide-react": "^0.468.0",
+    "pusher-js": "^8.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}
