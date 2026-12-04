@@ -1,0 +1,211 @@
+/**
+ * Layout system — Exercise 0.2
+ *
+ * Modern responsive styling replacing the legacy React 7 rigid 800px container.
+ * - Fluid widths, max-width 1200px, auto margins, fluid padding.
+ * - 100dvh app shell with flex column layout.
+ * - CSS container queries on .evidence-container for adaptive columns.
+ * - 44px x 44px minimum touch targets for all interactive controls.
+ * - Theme colors consumed from tokens.css custom properties.
+ */
+
+@import './tokens.css';
+
+/* --- Reset / base --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+/* --- App shell --- */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  padding: 1.5rem;
+}
+
+/* Fluid container — no rigid 800px width. */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+/* --- Header --- */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.header-bar h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* --- Evidence container with container queries --- */
+.evidence-container {
+  container-type: inline-size;
+  container-name: evidence;
+  margin-top: 1rem;
+}
+
+/* Grid layout — adaptive columns via container queries. */
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@container evidence (min-width: 520px) {
+  .grid-layout {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container evidence (min-width: 840px) {
+  .grid-layout {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* --- Evidence card --- */
+.evidence-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text-primary);
+}
+
+.evidence-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.evidence-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* --- Pagination bar --- */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* --- Empty state --- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+/* --- Touch targets (44px x 44px minimum) --- */
+.touch-btn,
+.tab-btn,
+.page-btn {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.touch-btn:hover,
+.tab-btn:hover,
+.page-btn:hover {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.touch-btn:active,
+.tab-btn:active,
+.page-btn:active {
+  transform: translateY(1px);
+}
+
+.touch-btn:focus-visible,
+.tab-btn:focus-visible,
+.page-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Active tab highlight */
+.tab-btn[aria-pressed='true'],
+.page-btn[aria-current='page'] {
+  background-color: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}
+
+/* --- Theme toggle button specific --- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
