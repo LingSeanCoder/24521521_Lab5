@@ -15,11 +15,13 @@ export default function MessageList({ messages, currentUserUid, isLoading, error
 
   // Error state (401, network, etc.)
   if (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStatus = error.status || (error.response?.status);
     return (
       <div className="error-alert" role="alert" aria-live="assertive">
         <span>⚠</span>
-        <span>{error}</span>
-        {error.status === 401 && <span style={{marginLeft: 'auto', fontWeight: 600}}>Please sign in again</span>}
+        <span>{errorMessage}</span>
+        {errorStatus === 401 && <span style={{marginLeft: 'auto', fontWeight: 600}}>Please sign in again</span>}
       </div>
     );
   }

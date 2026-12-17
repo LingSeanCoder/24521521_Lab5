@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Menu, ChevronDown, Wifi, WifiOff } from 'lucide-react';
 import { ROOMS, DEFAULT_ROOM_ID, getRoomById } from './data/rooms.js';
-import { subscribeAuthState, signInWithGoogle, signOutUser, getCurrentIdToken, isFirebaseConfigured } from './services/firebase.js';
+import { subscribeAuthState, signInWithGoogle, signOutUser, getCurrentIdToken, isFirebaseConfigured, isDemoMode } from './services/firebase.js';
 import { fetchRoomMessages, sendRoomMessage, ApiError } from './services/chatApi.js';
 import { useScopedPusherRoom } from './hooks/useScopedPusherRoom.js';
 import AuthBar from './components/AuthBar.jsx';
@@ -32,12 +32,8 @@ export default function App() {
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
-  // Auth state subscription
+  // Auth state subscription (handles both real Firebase and demo mode)
   useEffect(() => {
-    if (!isFirebaseConfigured) {
-      setIsAuthLoading(false);
-      return;
-    }
     const unsubscribe = subscribeAuthState((authUser) => {
       setUser(authUser);
       setIsAuthLoading(false);
@@ -140,9 +136,25 @@ export default function App() {
         const idToken = await getCurrentIdToken();
         if (!idToken) throw new ApiError('No ID token available', 401);
 
-        await sendRoomMessage({ roomId: activeRoomId, text, evidenceRef }, idToken);
+        const sentMessage = await sendRoomMessage({ roomId: activeRoomId, text, evidenceRef }, idToken);
         e.currentTarget.reset();
-        // Message will arrive via Pusher; deduplication handles it
+
+        // Optimistic update: add message to local state immediately
+        // (Pusher will also deliver it, but deduplication prevents duplicates)
+        if (sentMessage) {
+          const optimisticMessage = {
+            ...sentMessage,
+            _id: sentMessage._id || `temp-${Date.now()}`,
+            senderUid: user.uid,
+            senderName: user.name,
+            role: user.role,
+            createdAt: sentMessage.createdAt || new Date().toISOString(),
+          };
+          setMessages((prev) =>
+            prev.some((m) => m._id === optimisticMessage._id) ? prev : [...prev, optimisticMessage]
+          );
+        }
+        // Message will also arrive via Pusher; deduplication handles it
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) {
           setError(new ApiError('Session expired — please sign in again', 401));
@@ -217,6 +229,7 @@ export default function App() {
           user={user}
           isAuthLoading={isAuthLoading}
           isFirebaseConfigured={isFirebaseConfigured}
+          isDemoMode={isDemoMode}
           authError={authError}
           onSignIn={handleSignIn}
           onSignOut={handleSignOut}

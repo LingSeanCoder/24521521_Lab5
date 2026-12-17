@@ -1,11 +1,30 @@
 import admin from 'firebase-admin';
 
 /**
+ * Check if a value is a placeholder (not real credentials).
+ */
+function isPlaceholder(value) {
+  if (!value) return true;
+  const lower = value.toLowerCase();
+  return lower.includes('your_') || lower.includes('your-') || lower.includes('placeholder') || lower === 'undefined' || lower === 'null';
+}
+
+/**
+ * Check if running in demo mode (no real Firebase credentials configured).
+ * Also treats placeholder values as unconfigured.
+ */
+function isDemoMode() {
+  return !process.env.FIREBASE_SERVICE_ACCOUNT_JSON && 
+         (!process.env.FIREBASE_PROJECT_ID || isPlaceholder(process.env.FIREBASE_PROJECT_ID));
+}
+
+/**
  * Safely initialize Firebase Admin SDK.
  * - Checks if already initialized (admin.apps.length > 0)
  * - Parses FIREBASE_SERVICE_ACCOUNT_JSON if provided
  * - Falls back to projectId for ADC
  * - NEVER crashes on module load; fails closed at request time
+ * - Returns null in demo mode
  */
 function initFirebaseAdmin() {
   if (admin.apps.length > 0) {
@@ -28,24 +47,49 @@ function initFirebaseAdmin() {
     }
   }
 
+  // Check for demo mode BEFORE trying to initialize with projectId
+  if (isDemoMode()) {
+    console.warn('[firebase-admin] Running in DEMO MODE — token verification bypassed.');
+    return null; // Return null in demo mode
+  }
+
   if (projectId) {
     return admin.initializeApp({ projectId });
   }
 
-  console.warn('[firebase-admin] No FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_PROJECT_ID set. Token verification will fail closed with 503/401.');
-  // Return a dummy app that will fail on verifyIdToken
-  return admin.initializeApp({ projectId: 'unconfigured' }, 'unconfigured');
+  console.warn('[firebase-admin] No FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_PROJECT_ID set. Running in DEMO MODE — token verification bypassed.');
+  return null;
 }
 
 const app = initFirebaseAdmin();
-const auth = admin.auth(app);
+const auth = app ? admin.auth(app) : null;
 
 /**
  * Express 5 middleware: Verify Firebase ID Token (Bearer).
  * Returns HTTP 401 on missing, malformed, or invalid tokens.
  * Attaches req.user = { uid, name, role } on success.
+ * 
+ * DEMO MODE: If no Firebase credentials configured, bypass verification
+ * and attach a demo user for local development.
  */
 export async function verifyFirebaseToken(req, res, next) {
+  // DEMO MODE: Bypass token verification for local development
+  if (isDemoMode()) {
+    req.user = {
+      uid: 'demo-user',
+      name: 'Demo Reviewer',
+      role: 'reviewer',
+    };
+    console.log('[auth] DEMO MODE — bypassing Firebase verification');
+    return next();
+  }
+
+  // Production mode: strict Firebase verification
+  if (!auth) {
+    console.error('[auth] auth is null/undefined but not in demo mode!');
+    return res.status(503).json({ error: 'Firebase Admin not initialized' });
+  }
+
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
