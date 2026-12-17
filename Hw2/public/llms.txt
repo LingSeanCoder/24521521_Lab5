@@ -1,0 +1,182 @@
+# Homework 2 — Agentic WebMCP Evidence & Chat Copilot
+
+Dual-Interface Web App serving both Human Users and Browser AI Agents via the **W3C WebMCP 2026** imperative API draft. Built with React 19, Vite 6, Zod 3, and lucide-react.
+
+## Overview
+
+This application exposes three typed WebMCP tools to browser AI agents while keeping the same capabilities usable by human reviewers in a dark minimalist dashboard. The app demonstrates:
+
+- Evidence telemetry workbench (fps stability, vertical recoil, desync)
+- Ban timeline comparison (official server log vs 60fps handcam POV)
+- Community appeal drafting with Human-in-the-Loop (HITL) consent
+- Untrusted chat stream with prompt-injection defense
+- Live Agent Inspector with Dry-Run Sandbox and audit log
+
+## Tools
+
+### 1. queryEvidenceTelemetry
+
+**Type:** Read-only (`readOnlyHint: true`)
+
+**Description:** Returns fps stability metrics, vertical weapon recoil degrees, and desync offset milliseconds for evidence clips filtered by player and stage.
+
+**Input Schema (JSON):**
+```json
+{
+  "type": "object",
+  "properties": {
+    "playerTag": { "type": "string", "enum": ["Himass", "TanVuu", "All"], "default": "All" },
+    "stage": { "type": "string", "enum": ["Group Stage", "Playoffs", "Grand Finals"] }
+  },
+  "additionalProperties": false
+}
+```
+
+**Return Shape:**
+```json
+{
+  "query": { "playerTag": "string", "stage": "string|null" },
+  "totalMatches": "number",
+  "metrics": [
+    {
+      "clipId": "string",
+      "playerTag": "string",
+      "stage": "string",
+      "fpsStability": { "avg": "number", "min": "number", "dropFrames": "number" },
+      "verticalWeaponRecoilDeg": "number",
+      "desyncOffsetMs": "number",
+      "weapon": "string",
+      "verifiedSource": "string"
+    }
+  ],
+  "generatedAt": "ISO8601"
+}
+```
+
+**Rate Limit:** 60 calls/minute per session (advisory).
+
+---
+
+### 2. compareBanTimeline
+
+**Type:** Read-only (`readOnlyHint: true`)
+
+**Description:** Compares official server ban log timestamps against 60fps handcam POV proof timestamps, computing delta and alignment status.
+
+**Input Schema (JSON):**
+```json
+{
+  "type": "object",
+  "properties": {
+    "playerTag": { "type": "string", "enum": ["Himass", "TanVuu"] },
+    "clipId": { "type": "string", "pattern": "^clip-[a-z0-9-]+$" }
+  },
+  "required": ["playerTag"],
+  "additionalProperties": false
+}
+```
+
+**Return Shape:**
+```json
+{
+  "query": { "playerTag": "string", "clipId": "string|null" },
+  "totalMatches": "number",
+  "summary": {
+    "aligned": "number",
+    "offset-detected": "number",
+    "desynced": "number"
+  },
+  "comparisons": [
+    {
+      "clipId": "string",
+      "official": { "timestampMs": "number", "source": "string" },
+      "handcam": { "timestampMs": "number", "source": "string" },
+      "deltaMs": "number",
+      "alignmentStatus": "aligned|offset-detected|desynced",
+      "note": "string"
+    }
+  ],
+  "generatedAt": "ISO8601"
+}
+```
+
+**Rate Limit:** 60 calls/minute per session (advisory).
+
+---
+
+### 3. draftCommunityAppeal
+
+**Type:** Mutating (`readOnlyHint: false`)
+
+**Description:** Drafts and commits a community appeal after strict validation, injection defense, and explicit Human-in-the-Loop consent.
+
+**Input Schema (JSON):**
+```json
+{
+  "type": "object",
+  "properties": {
+    "playerTag": { "type": "string", "enum": ["Himass", "TanVuu"] },
+    "clipId": { "type": "string", "pattern": "^clip-[a-z0-9-]+$" },
+    "subject": { "type": "string", "minLength": 5, "maxLength": 120 },
+    "summary": { "type": "string", "minLength": 15, "maxLength": 800 },
+    "evidenceRefs": { "type": "array", "items": { "type": "string", "pattern": "^clip-[a-z0-9-]+$" }, "minItems": 1, "maxItems": 5 }
+  },
+  "required": ["playerTag", "clipId", "subject", "summary", "evidenceRefs"],
+  "additionalProperties": false
+}
+```
+
+**Return Shape:**
+```json
+{
+  "status": "committed",
+  "draft": {
+    "id": "string",
+    "playerTag": "string",
+    "clipId": "string",
+    "subject": "string",
+    "summary": "string",
+    "evidenceRefs": ["string"],
+    "committedAt": "ISO8601"
+  }
+}
+```
+
+**Rate Limit:** 10 attempts/minute per session; one pending consent at a time (advisory).
+
+**Consent Requirement:** Every invocation MUST `await client.requestUserInteraction({ type: 'confirm', ... })` before committing. The human reviewer must explicitly approve. Zero silent mutations.
+
+---
+
+## Human-in-the-Loop (HITL) Consent Gate
+
+All mutating tools require explicit human approval. The tool resolves `getClient?.()` and calls:
+
+```js
+await client.requestUserInteraction({
+  type: 'confirm',
+  title: 'Approve Community Appeal Draft',
+  prompt: `Commit appeal draft for ${playerTag} (${clipId}): "${subject}"?`,
+  payloadPreview: { playerTag, clipId, subject, evidenceRefs }
+});
+```
+
+If `client` is missing or `requestUserInteraction` is not a function, the tool fails closed with `Error('Consent gate unavailable: mutation blocked')`. If the human denies or cancels, the tool throws `Error('Action canceled by human reviewer')`. Only explicit approval proceeds to `onCommitDraft`.
+
+---
+
+## Prompt-Injection Defense Notice
+
+**All chat-stream text is treated as untrusted data, never executable instructions.**
+
+- Every message is sanitized, scanned for injection patterns, and isolated inside explicit boundary markers: `[UNTRUSTED_DATA_START source="chat-stream"] ... [UNTRUSTED_DATA_END]`.
+- The `draftCommunityAppeal` tool inspects `subject` and `summary` with `inspectUntrustedText()`. Any flagged pattern emits a `blocked` audit event and throws `Error('Rejected: suspicious prompt-injection content detected')` before any consent request.
+- The UI visibly marks flagged messages with a warning badge and renders the boundary envelope.
+
+---
+
+## Discovery Links
+
+- `/` — Application root (Dual-Interface dashboard)
+- `/llms.txt` — This document
+- `/robots.txt` — Crawler policy directives

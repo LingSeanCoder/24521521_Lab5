@@ -1,0 +1,73 @@
+# Homework 2 — Agentic WebMCP Evidence & Chat Copilot
+# Strict crawler policy for dual-interface WebMCP application
+
+# General user-agents: allow public discovery, disallow internal/mutating routes
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+# AI/Agent user-agents: reference llms.txt for full tool contracts
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+User-agent: CohereBot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+User-agent: anthropic-ai
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+User-agent: Applebot
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+Disallow: /admin/
+Disallow: /internal/
+Disallow: /chat/raw
+
+# Explicit reference to llms.txt for agent discovery
+# See: https://github.com/jxmorris12/llms-txt
+# This file and /llms.txt are the only public discovery endpoints.
+# All mutating operations require Human-in-the-Loop consent and are not crawlable.
