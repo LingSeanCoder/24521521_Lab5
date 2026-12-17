@@ -1,0 +1,20 @@
+{
+  "name": "h4tv-telemetry-reels-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Express 5 + Mongoose 8 API for the #JusticeForHimassTanVuu telemetry reels platform",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongodb-memory-server": "^12.0.0",
+    "mongoose": "^8.24.15"
+  }
+}
